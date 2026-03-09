@@ -54,6 +54,7 @@ public class DatabaseFileReader {
             dataInputStream.readFully(header);
             this.header = parseHeader(header);
             byte[] pageHeader = new byte[8];
+            dataInputStream.readFully(pageHeader);
             this.schema = parseSchema(pageHeader);
 
         } catch (IOException e) {
