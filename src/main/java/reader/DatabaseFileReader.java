@@ -31,9 +31,10 @@ public class DatabaseFileReader {
     public static class Schema{
         private final ByteBuffer byteBuffer;
         private final int numberOfCells;
-        public Schema(byte[] pageHeader) {
+        public Schema(byte[] pageHeader, DataInputStream dataInputStream) throws IOException {
             byteBuffer = ByteBuffer.wrap(pageHeader);
             byte flag = byteBuffer.get();
+            if(flag == 2 || flag == 5) dataInputStream.readInt();
             //todo validate flag
             short firstFreeBlock = byteBuffer.getShort();
             numberOfCells = Short.toUnsignedInt(byteBuffer.getShort());
@@ -55,7 +56,7 @@ public class DatabaseFileReader {
             this.header = parseHeader(header);
             byte[] pageHeader = new byte[8];
             dataInputStream.readFully(pageHeader);
-            this.schema = parseSchema(pageHeader);
+            this.schema = parseSchema(pageHeader, dataInputStream);
 
         } catch (IOException e) {
             throw new RuntimeException(e);
@@ -70,15 +71,15 @@ public class DatabaseFileReader {
             this.header = parseHeader(header);
             byte[] pageHeader = new byte[8];
             dataInputStream.readFully(pageHeader);
-            this.schema = parseSchema(pageHeader);
+            this.schema = parseSchema(pageHeader, dataInputStream);
 
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
     }
 
-    private Schema parseSchema(byte[] pageHeader) {
-        return new Schema(pageHeader);
+    private Schema parseSchema(byte[] pageHeader, DataInputStream dataInputStream) throws IOException {
+        return new Schema(pageHeader, dataInputStream);
     }
 
     private Header parseHeader(byte[] header) {
