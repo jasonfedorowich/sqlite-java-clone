@@ -46,6 +46,7 @@ public class Main {
         System.out.println("Executing sql: " + sql);
 
         parent.getCells().forEach(cell -> {
+            System.out.println("In leaf cell: " + cell);
             LeafCell leafCell = LeafCell.castLeaf(cell);
             List<Data> data = leafCell.getRecord().read();
             DataString dataString = Data.getString(data.get(0));
