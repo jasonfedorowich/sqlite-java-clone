@@ -57,6 +57,7 @@ public class Main {
                 }
             }
         });
+        System.out.println("Size of tables: " + trees.size());
 
         SQLParser sqlParser = new SQLParser(sql);
         CountStatement statement = (CountStatement) sqlParser.parse();
