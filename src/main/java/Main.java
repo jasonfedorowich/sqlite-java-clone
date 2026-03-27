@@ -43,6 +43,7 @@ public class Main {
 
     private static void executeSql(BTreePage parent, String sql) {
         Map<String, BTreePage> trees = new HashMap<>();
+        System.out.println("Executing sql: " + sql);
         for(Cell cell : parent.getCells()) {
             LeafCell leafCell = LeafCell.castLeaf(cell);
             List<Data> data = leafCell.getRecord().read();
