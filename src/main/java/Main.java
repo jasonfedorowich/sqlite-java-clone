@@ -30,7 +30,10 @@ public class Main {
     BTreePage btreePage = null;
       try {
           btreePage = new BTreePage(databaseFilePath);
+          btreePage.initializeCells();
       } catch (FileNotFoundException e) {
+          throw new RuntimeException(e);
+      } catch (IOException e) {
           throw new RuntimeException(e);
       }
 
@@ -43,10 +46,7 @@ public class Main {
 
     private static void executeSql(BTreePage parent, String sql) {
         final Map<String, BTreePage> trees = new HashMap<>();
-        System.out.println("Executing sql: " + sql);
-        System.out.println("Header " + parent.getHeader());
         parent.getCells().forEach(cell -> {
-            System.out.println("In leaf cell: " + cell);
             LeafCell leafCell = LeafCell.castLeaf(cell);
             List<Data> data = leafCell.getRecord().read();
             DataString dataString = Data.getString(data.get(0));
@@ -58,7 +58,6 @@ public class Main {
                 }
             }
         });
-        System.out.println("Size of tables: " + trees.size());
 
         SQLParser sqlParser = new SQLParser(sql);
         CountStatement statement = (CountStatement) sqlParser.parse();
