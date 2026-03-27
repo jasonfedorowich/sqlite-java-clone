@@ -53,7 +53,7 @@ public class Main {
                 DataString name = Data.getString(data.get(1));
                 DataByte rootPage = Data.getByte(data.get(3));
                 if(!name.getData().contains("sqlite_")){
-                    trees.put(name.getData(), new BTreePage(BTreePage.Header.DATABASE_HEADER.getPageSize() * (rootPage.getValue() - 1), 1, parent.getRaf(), null););
+                    trees.put(name.getData(), new BTreePage(BTreePage.Header.DATABASE_HEADER.getPageSize() * (rootPage.getValue() - 1), 1, parent.getRaf(), null));
                 }
             }
         });
