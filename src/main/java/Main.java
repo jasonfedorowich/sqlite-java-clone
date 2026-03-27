@@ -14,8 +14,13 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.StringJoiner;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 public class Main {
+
+    static Logger logger = Logger.getLogger(Main.class.getName());
+
   public static void main(String[] args){
     if (args.length < 2) {
       System.out.println("Missing <database path> and <command>");
@@ -46,7 +51,8 @@ public class Main {
             DataString tableName = Data.getString(data.get(1));
             DataByte rootPage = Data.getByte(data.get(3));
             BTreePage child = new BTreePage(BTreePage.Header.DATABASE_HEADER.getPageSize() * (rootPage.getValue() - 1), 1, parent.getRaf(), null);
-            trees.put(tableName.getData(),  child);
+            trees.put(tableName.getData(), child);
+            logger.log(Level.INFO, "Adding table " + tableName.getData());
         }
 
         SQLParser sqlParser = new SQLParser(sql);
