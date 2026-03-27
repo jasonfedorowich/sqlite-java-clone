@@ -51,8 +51,9 @@ public class Main {
             DataString tableName = Data.getString(data.get(1));
             DataByte rootPage = Data.getByte(data.get(3));
             BTreePage child = new BTreePage(BTreePage.Header.DATABASE_HEADER.getPageSize() * (rootPage.getValue() - 1), 1, parent.getRaf(), null);
+            logger.log(Level.INFO, "=======Adding table========" + tableName.getData());
             trees.put(tableName.getData(), child);
-            logger.log(Level.INFO, "Adding table " + tableName.getData());
+
         }
 
         SQLParser sqlParser = new SQLParser(sql);
