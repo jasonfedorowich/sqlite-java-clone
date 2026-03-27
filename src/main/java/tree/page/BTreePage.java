@@ -107,6 +107,21 @@ public class BTreePage {
         public Long getRightMost() {
             return rightMost;
         }
+
+        @Override
+        public String toString() {
+            return "Header{" +
+                    "offset=" + offset +
+                    ", endOffset=" + endOffset +
+                    ", index=" + index +
+                    ", flag=" + flag +
+                    ", freeBlockStart=" + freeBlockStart +
+                    ", numberOfCells=" + numberOfCells +
+                    ", startOfCellContent=" + startOfCellContent +
+                    ", numberOfFragmentedFreeBytes=" + numberOfFragmentedFreeBytes +
+                    ", rightMost=" + rightMost +
+                    '}';
+        }
     }
 
     private final long offset;

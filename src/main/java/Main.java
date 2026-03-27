@@ -44,7 +44,7 @@ public class Main {
     private static void executeSql(BTreePage parent, String sql) {
         final Map<String, BTreePage> trees = new HashMap<>();
         System.out.println("Executing sql: " + sql);
-
+        System.out.println("Header " + parent.getHeader());
         parent.getCells().forEach(cell -> {
             System.out.println("In leaf cell: " + cell);
             LeafCell leafCell = LeafCell.castLeaf(cell);
