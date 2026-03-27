@@ -29,7 +29,7 @@ public class BTreePage {
             if(!sqlFormatString.startsWith("SQLite format 3")) throw new IllegalArgumentException("sql format is not supported");
         }
 
-        public int getPageSize() {
+        public long getPageSize() {
             return pageSize;
         }
     }
@@ -116,27 +116,31 @@ public class BTreePage {
     private final RandomAccessFile raf;
     private final BTreePage parent;
     private final int index;
+    private final boolean initCells;
 
     //todo this needs to factor in the first page
-    public BTreePage(long offset, int index, RandomAccessFile file, BTreePage parent) {
+    public BTreePage(long offset, int index, RandomAccessFile file, BTreePage parent, boolean initCells) {
         this.index = index;
         this.parent = parent;
         this.offset = offset;
         this.raf = file;
+        this.initCells = initCells;
         try {
+            this.raf.seek(offset);
             this.header = new Header(offset, index);
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
 
         if(header.rightMost != null){
-            this.rightMost = new BTreePage(this.header.rightMost + offset, index + 1, file, this);
+            this.rightMost = new BTreePage(this.header.rightMost + offset, index + 1, file, this, initCells);
         }else{
             this.rightMost = null;
         }
 
         try {
-            initializeCells();
+            if(this.initCells)
+                initializeCells();
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
@@ -144,8 +148,12 @@ public class BTreePage {
 
     }
 
+    public BTreePage(long offset, int index, RandomAccessFile file, BTreePage parent) {
+        this(offset, index, file, parent, false);
+    }
+
     public BTreePage(String databaseFilePath) throws FileNotFoundException {
-        this(0, 0, new RandomAccessFile(databaseFilePath, "rw"), null);
+        this(0, 0, new RandomAccessFile(databaseFilePath, "rw"), null, false);
     }
 
     public long getOffset() {
@@ -176,8 +184,8 @@ public class BTreePage {
         return index;
     }
 
-    private void initializeCells() throws IOException {
-       // raf.seek(header.endOffset);
+    public void initializeCells() throws IOException {
+        raf.seek(header.endOffset);
         switch (header.flag) {
             case 0x02:
                 initializeInteriorIndexCells();

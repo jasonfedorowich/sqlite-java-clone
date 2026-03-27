@@ -17,7 +17,7 @@ public abstract class Data {
             Pair<Long, Long> sizeHeader = VarInt.readLong(raf);
             long remaining = sizeHeader.getKey() - sizeHeader.getValue();
             while(remaining > 0) {
-                Pair<Long, Long> serial =  VarInt.readLong(raf);
+                Pair<Long, Long> serial = VarInt.readLong(raf);
                 serials.add(serial.getKey());
                 remaining -= serial.getValue();
             }
@@ -57,6 +57,8 @@ public abstract class Data {
                         break;
                     case 9:
                         data.add(new DataInteger(1));
+                        break;
+                    case 10, 11:
                         break;
                     default:
                         if(serial.intValue() >= 12 && serial.intValue() % 2 == 0) {

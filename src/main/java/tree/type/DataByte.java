@@ -6,4 +6,8 @@ public class DataByte extends Data {
         super(DataType.BYTE);
         this.value = b;
     }
+
+    public byte getValue() {
+        return value;
+    }
 }

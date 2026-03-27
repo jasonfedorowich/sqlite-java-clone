@@ -6,5 +6,6 @@ public class DataInteger extends Data {
 
     public DataInteger(int value) {
         super(DataType.INTEGER);
+        this.value = value;
     }
 }
