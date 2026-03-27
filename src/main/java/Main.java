@@ -42,18 +42,21 @@ public class Main {
   }
 
     private static void executeSql(BTreePage parent, String sql) {
-        Map<String, BTreePage> trees = new HashMap<>();
+        final Map<String, BTreePage> trees = new HashMap<>();
         System.out.println("Executing sql: " + sql);
-        for(Cell cell : parent.getCells()) {
+
+        parent.getCells().forEach(cell -> {
             LeafCell leafCell = LeafCell.castLeaf(cell);
             List<Data> data = leafCell.getRecord().read();
-            DataString tableName = Data.getString(data.get(1));
-            DataByte rootPage = Data.getByte(data.get(3));
-            BTreePage child = new BTreePage(BTreePage.Header.DATABASE_HEADER.getPageSize() * (rootPage.getValue() - 1), 1, parent.getRaf(), null);
-            System.out.println("=======Adding table========" + tableName.getData());
-            trees.put(tableName.getData(), child);
-
-        }
+            DataString dataString = Data.getString(data.get(0));
+            if(dataString.getData().equals("table")){
+                DataString name = Data.getString(data.get(1));
+                DataByte rootPage = Data.getByte(data.get(3));
+                if(!name.getData().contains("sqlite_")){
+                    trees.put(name.getData(), new BTreePage(BTreePage.Header.DATABASE_HEADER.getPageSize() * (rootPage.getValue() - 1), 1, parent.getRaf(), null););
+                }
+            }
+        });
 
         SQLParser sqlParser = new SQLParser(sql);
         CountStatement statement = (CountStatement) sqlParser.parse();
