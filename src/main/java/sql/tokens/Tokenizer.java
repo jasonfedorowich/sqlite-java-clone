@@ -112,10 +112,11 @@ public class Tokenizer {
         while (!isEnd() && Character.isLetterOrDigit(peek())) {
             keyWord.append(poll());
         }
-        if(!KEYWORDS.containsKey(keyWord.toString())){
+        String key = keyWord.toString().toUpperCase();
+        if(!KEYWORDS.containsKey(key)){
             tokens.add(new Token(Token.Type.IDENTIFIER, keyWord.toString()));
         }else{
-            tokens.add(new Token(KEYWORDS.get(keyWord.toString())));
+            tokens.add(new Token(KEYWORDS.get(key)));
         }
     }
 

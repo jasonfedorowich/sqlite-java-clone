@@ -23,7 +23,6 @@ class SQLInterpreterTest {
 
     @BeforeEach
     void setUp() {
-        System.out.println("new SQLInterpreter()");
         root = null;
         try {
             URL url = SQLInterpreterTest.class.getClassLoader().getResource("sample.db");
@@ -53,7 +52,6 @@ class SQLInterpreterTest {
     @Test
     void testEvaluateStatementWithSelect(){
         cursor.init();
-        System.out.println(cursor);
         SQLParser sqlParser = new SQLParser("SELECT name FROM apples");
         Statement statement = sqlParser.parse();
         Object rows = interpreter.evaluate(statement);
@@ -63,7 +61,6 @@ class SQLInterpreterTest {
     @Test
     void testEvaluateStatementWithSelectCount(){
         cursor.init();
-        System.out.println(cursor);
         SQLParser sqlParser = new SQLParser("SELECT COUNT(*) FROM apples");
         Statement statement = sqlParser.parse();
         Object rows = interpreter.evaluate(statement);
