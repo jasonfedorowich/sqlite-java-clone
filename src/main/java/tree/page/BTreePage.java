@@ -13,8 +13,6 @@ import static utils.BufferHelper.readString;
 
 public class BTreePage {
 
-
-
     public static class DatabaseHeader{
         private final byte[] header;
         private final int pageSize;
@@ -51,7 +49,7 @@ public class BTreePage {
 
         Header(long offset, int index) throws IOException {
             BTreePage.this.raf.seek(offset);
-            if(DATABASE_HEADER == null){
+            if(DATABASE_HEADER == null || index == 0){
                 byte[] bytes = new byte[100];
                 raf.readFully(bytes, 0, bytes.length);
                 DATABASE_HEADER = new DatabaseHeader(bytes);
@@ -131,15 +129,13 @@ public class BTreePage {
     private final RandomAccessFile raf;
     private final BTreePage parent;
     private final int index;
-    private final boolean initCells;
 
     //todo this needs to factor in the first page
-    public BTreePage(long offset, int index, RandomAccessFile file, BTreePage parent, boolean initCells) {
+    public BTreePage(long offset, int index, RandomAccessFile file, BTreePage parent) {
         this.index = index;
         this.parent = parent;
         this.offset = offset;
         this.raf = file;
-        this.initCells = initCells;
         try {
             this.raf.seek(offset);
             this.header = new Header(offset, index);
@@ -148,14 +144,13 @@ public class BTreePage {
         }
 
         if(header.rightMost != null){
-            this.rightMost = new BTreePage(this.header.rightMost + offset, index + 1, file, this, initCells);
+            this.rightMost = new BTreePage(this.header.rightMost + offset, index + 1, file, this);
         }else{
             this.rightMost = null;
         }
 
         try {
-            if(this.initCells)
-                initializeCells();
+            initializeCells();
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
@@ -163,12 +158,12 @@ public class BTreePage {
 
     }
 
-    public BTreePage(long offset, int index, RandomAccessFile file, BTreePage parent) {
-        this(offset, index, file, parent, false);
+    public BTreePage(String databaseFilePath) throws FileNotFoundException {
+        this(0, 0, new RandomAccessFile(databaseFilePath, "rw"), null);
     }
 
-    public BTreePage(String databaseFilePath) throws FileNotFoundException {
-        this(0, 0, new RandomAccessFile(databaseFilePath, "rw"), null, false);
+    public BTreePage(RandomAccessFile raf){
+        this(0, 0, raf, null);
     }
 
     public long getOffset() {
@@ -199,7 +194,7 @@ public class BTreePage {
         return index;
     }
 
-    public void initializeCells() throws IOException {
+    private void initializeCells() throws IOException {
         raf.seek(header.endOffset);
         switch (header.flag) {
             case 0x02:
@@ -220,7 +215,7 @@ public class BTreePage {
     private void initializeLeafCells() throws IOException {
         for(int i = 0; i < header.numberOfCells; i++){
             long offset = Short.toUnsignedLong(raf.readShort());
-            cells.add(new LeafCell(offset, this));
+            cells.add(new LeafCell(offset + this.offset, this));
         }
     }
 

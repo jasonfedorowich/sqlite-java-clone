@@ -6,4 +6,9 @@ public class DataBlob extends Data {
         super(DataType.BLOB);
         this.data = data;
     }
+
+    @Override
+    public Object getObject() {
+        return data;
+    }
 }

@@ -14,4 +14,9 @@ public class DataString extends Data {
     public String getData() {
         return data;
     }
+
+    @Override
+    public Object getObject() {
+        return data;
+    }
 }

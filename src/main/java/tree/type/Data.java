@@ -188,6 +188,8 @@ public abstract class Data {
         this.type = type;
     }
 
+    public abstract Object getObject();
+
 
     public static DataString getString(Data data){
         assert data.type == DataType.STRING;

@@ -1,15 +1,20 @@
 package sql.statement;
 
-import sql.tokens.StringToken;
-import sql.tokens.Token;
+import sql.SQLInterpreter;
+import sql.expression.Expression;
 
 public class CountStatement implements Statement {
-
-    private Token token;
-    public CountStatement(Token token) {
-        this.token = token;
+    private Expression nested;
+    public CountStatement(Expression nested) {
+        this.nested = nested;
     }
-    public String getTable(){
-        return ((StringToken)token).getValue();
+
+    public Expression getNested() {
+        return nested;
+    }
+
+    @Override
+    public Object visit(SQLInterpreter sqlInterpreter) {
+        return sqlInterpreter.visitCountStatement(this);
     }
 }

@@ -1,8 +1,10 @@
-import reader.DatabaseFileReader;
+import sql.SQLInterpreter;
 import sql.SQLParser;
+import sql.data.DatabaseMeta;
+import sql.data.Result;
+import sql.env.Cursor;
 import sql.statement.CountStatement;
 import sql.statement.Statement;
-import tree.cell.Cell;
 import tree.cell.LeafCell;
 import tree.page.BTreePage;
 import tree.type.Data;
@@ -30,9 +32,6 @@ public class Main {
     BTreePage btreePage = null;
       try {
           btreePage = new BTreePage(databaseFilePath);
-          btreePage.initializeCells();
-      } catch (FileNotFoundException e) {
-          throw new RuntimeException(e);
       } catch (IOException e) {
           throw new RuntimeException(e);
       }
@@ -45,7 +44,7 @@ public class Main {
   }
 
     private static void executeSql(BTreePage parent, String sql) {
-        final Map<String, BTreePage> trees = new HashMap<>();
+        final Map<String, DatabaseMeta> metaMap = new HashMap<>();
         parent.getCells().forEach(cell -> {
             LeafCell leafCell = LeafCell.castLeaf(cell);
             List<Data> data = leafCell.getRecord().read();
@@ -54,15 +53,22 @@ public class Main {
                 DataString name = Data.getString(data.get(1));
                 DataByte rootPage = Data.getByte(data.get(3));
                 if(!name.getData().contains("sqlite_")){
-                    trees.put(name.getData(), new BTreePage(BTreePage.Header.DATABASE_HEADER.getPageSize() * (rootPage.getValue() - 1), 1, parent.getRaf(), null));
+                    metaMap.put(name.getData(),
+                            new DatabaseMeta(new BTreePage(BTreePage.Header.DATABASE_HEADER.getPageSize() * (rootPage.getValue() - 1), 1, parent.getRaf(), null), data));
                 }
             }
         });
+        Cursor cursor = new Cursor(parent);
+        SQLInterpreter sqlInterpreter = new SQLInterpreter(cursor);
+        cursor.init();
 
         SQLParser sqlParser = new SQLParser(sql);
-        CountStatement statement = (CountStatement) sqlParser.parse();
-        int count = trees.get(statement.getTable()).getHeader().getNumberOfCells();
-        System.out.println(count);
+        Statement statement = sqlParser.parse();
+
+        List<Result> results = (List<Result>) sqlInterpreter.evaluate(statement);
+        for (Result result : results) {
+            System.out.println(result.toString());
+        }
 
     }
 

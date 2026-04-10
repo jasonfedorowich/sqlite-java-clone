@@ -10,4 +10,9 @@ public class DataByte extends Data {
     public byte getValue() {
         return value;
     }
+
+    @Override
+    public Object getObject() {
+        return value;
+    }
 }
