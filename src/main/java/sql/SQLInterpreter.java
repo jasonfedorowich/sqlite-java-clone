@@ -40,8 +40,18 @@ public class SQLInterpreter {
         Object left = evaluate(binaryExpression.getLeft());
         Object right = evaluate(binaryExpression.getRight());
         if(binaryExpression.getOperator() == Token.Type.EQUAL){
+            if(left == null && right == null){
+                return true;
+            }else if(left == null){
+                return false;
+            }
             return left.equals(right);
         }else{
+            if(left == null && right == null){
+                return false;
+            }else if(left == null){
+                return true;
+            }
             return !left.equals(right);
         }
     }

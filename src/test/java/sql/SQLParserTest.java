@@ -68,4 +68,12 @@ class SQLParserTest {
         Statement statement = sqlParser.parse();
         assertInstanceOf(CreateTableStatement.class, statement);
     }
+
+    @Test
+    void testCreateTableWithQuotes(){
+        String tableSql = "CREATE TABLE \"superheroes\" (id integer primary key autoincrement, name text not null, eye_color text, hair_color text, appearance_count integer, first_appearance text, first_appearance_year text)";
+        SQLParser sqlParser = new SQLParser(tableSql);
+        Statement statement = sqlParser.parse();
+        assertInstanceOf(CreateTableStatement.class, statement);
+    }
 }

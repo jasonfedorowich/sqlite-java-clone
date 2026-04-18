@@ -12,10 +12,12 @@ public abstract class Cell {
         private final BTreePage thisBTreePage;
         private final long offset;
         private final long size;
-        Record(long offset, BTreePage thisBTreePage, long size) {
+        private final long rowId;
+        Record(long offset, BTreePage thisBTreePage, long size, long rowId) {
             this.offset = offset;
             this.thisBTreePage = thisBTreePage;
             this.size = size;
+            this.rowId = rowId;
         }
 
         public List<Data> read(){

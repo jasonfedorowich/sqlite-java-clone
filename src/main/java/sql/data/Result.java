@@ -22,7 +22,10 @@ public class Result {
     public String toString(){
         StringJoiner joiner = new StringJoiner("|");
         for(Object value: data){
-            joiner.add(value.toString());
+            if(value == null){
+                joiner.add("null");
+            }else
+                joiner.add(value.toString());
         }
         return joiner.toString();
     }

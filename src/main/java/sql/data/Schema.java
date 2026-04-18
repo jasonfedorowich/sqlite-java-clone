@@ -15,4 +15,8 @@ public class Schema {
     public int toIndex(Object object) {
         return columnNameToIndex.get(object);
     }
+
+    public boolean containsKey(String key) {
+        return columnNameToIndex.containsKey(key);
+    }
 }

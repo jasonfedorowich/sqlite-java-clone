@@ -144,7 +144,8 @@ public class BTreePage {
         }
 
         if(header.rightMost != null){
-            this.rightMost = new BTreePage(this.header.rightMost + offset, index + 1, file, this);
+            long rightMostOffset = (header.rightMost - 1) * BTreePage.Header.DATABASE_HEADER.getPageSize();
+            this.rightMost = new BTreePage(rightMostOffset, index + 1, file, this);
         }else{
             this.rightMost = null;
         }

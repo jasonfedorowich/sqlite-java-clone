@@ -1,10 +1,15 @@
 package tree.type;
 
+import tree.cell.Cell;
+import tree.cell.InteriorCell;
+import tree.cell.LeafCell;
+import tree.page.BTreePage;
 import utils.Pair;
 import utils.VarInt;
 
 import java.io.IOException;
 import java.io.RandomAccessFile;
+import java.nio.ByteBuffer;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -218,6 +223,37 @@ public abstract class Data {
     public static DataShort getShort(Data data){
         assert data.type == DataType.SHORT;
         return (DataShort)data;
+    }
+
+    public static class DataElement{
+        private final List<Data> data;
+        private final long rowId;
+        public DataElement(List<Data> data, long rowId) {
+            this.data = data;
+            this.rowId = rowId;
+        }
+        public List<Data> getData() {
+            return data;
+        }
+        public long getRowId() {
+            return rowId;
+        }
+    }
+
+    public static List<DataElement> getAllData(BTreePage page){
+        List<DataElement> list = new ArrayList<>();
+        if(page.getRightMost() != null){
+            list.addAll(getAllData(page.getRightMost()));
+        }
+        for(Cell cell : page.getCells()){
+            if(cell instanceof InteriorCell interiorCell){
+                list.addAll(getAllData(interiorCell.getBTreePage()));
+            }else if(cell instanceof LeafCell leafCell){
+                List<Data> data = leafCell.getRecord().read();
+                list.add(new DataElement(data, leafCell.getRowId()));
+            }
+        }
+        return list;
     }
 
 

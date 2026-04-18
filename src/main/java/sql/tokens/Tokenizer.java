@@ -92,7 +92,11 @@ public class Tokenizer {
                 default:
                     if(match('\'')) {
                         addString();
-                    }else if(isNumber()){
+                    }else if(match('"')) {
+                        addIdentifier();
+                        match('"');
+                    }
+                    else if(isNumber()){
                         addNumber();
                     }else{
                         tryKeyWord();
@@ -103,13 +107,23 @@ public class Tokenizer {
         return tokens;
     }
 
+    private void addIdentifier() {
+        StringBuilder identifier = new StringBuilder();
+        while (!isEnd() && Character.isLetterOrDigit(peek())) {
+            identifier.append(poll());
+        }
+        tokens.add(new Token(Token.Type.IDENTIFIER, identifier.toString()));
+    }
+
     private void expect(char c) {
         if(peek() != c) throw new RuntimeException("Expected " + c);
     }
 
     private void tryKeyWord() {
         StringBuilder keyWord = new StringBuilder();
-        while (!isEnd() && Character.isLetterOrDigit(peek())) {
+        while (!isEnd() && (
+                Character.isLetterOrDigit(peek())
+                || peek() == '_')) {
             keyWord.append(poll());
         }
         String key = keyWord.toString().toUpperCase();

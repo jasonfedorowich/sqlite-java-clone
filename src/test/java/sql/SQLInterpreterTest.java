@@ -66,4 +66,13 @@ class SQLInterpreterTest {
         Object rows = interpreter.evaluate(statement);
         Assertions.assertNotNull(rows);
     }
+
+    @Test
+    void testEvaluateStatementWithWhere(){
+        cursor.init();
+        SQLParser sqlParser = new SQLParser("SELECT * FROM apples WHERE color = 'Yellow'");
+        Statement statement = sqlParser.parse();
+        Object rows = interpreter.evaluate(statement);
+        Assertions.assertNotNull(rows);
+    }
 }

@@ -70,10 +70,10 @@ public class Cursor {
     }
 
     public List<Row> rows() {
+        List<Data.DataElement> data = Data.getAllData(page);
         List<Row> rows = new ArrayList<>();
-        for(Cell cell : page.getCells()){
-            LeafCell leafCell = LeafCell.castLeaf(cell);
-            rows.add(new Row(leafCell.getRecord().read(), schema));
+        for(Data.DataElement de : data) {
+            rows.add(new Row(de.getData(), de.getRowId(), schema));
         }
         return rows;
     }
