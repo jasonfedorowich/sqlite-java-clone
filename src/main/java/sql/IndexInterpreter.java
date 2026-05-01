@@ -88,6 +88,7 @@ public class IndexInterpreter extends SQLInterpreter {
     private List<Row> resolveRows() {
         List<Row> rows = new ArrayList<>();
         for(Data.RowKey r : this.rows){
+            if(r.getCell() instanceof InteriorCell) continue;
             LeafCell leafCell = (LeafCell) r.getCell();
             rows.add(new Row(leafCell.getRecord().read(), (Long)r.getRowId(), cursor.getSchema()));
         }
