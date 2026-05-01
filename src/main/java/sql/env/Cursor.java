@@ -120,20 +120,14 @@ public class Cursor {
             if(dataString.getData().equals("index")){
                 DataString name = Data.getString(data.get(1));
                 DataString tableName = Data.getString(data.get(2));
-                System.out.println("Index found!");
                 if(!name.getData().contains("sqlite_")){
-                    System.out.println("Building index for table: " + tableName.getData());
                     DataString sql = Data.getString(data.get(4));
                     SQLParser parser = new SQLParser(sql.getData());
                     Statement statement = parser.parse();
                     Index index = (Index)sqlInterpreter.evaluate(statement);
                     Long rootPage = Data.getAsLong(data.get(3));
                     index.setPage(rootPage);
-                    System.out.println("Getting page for index");
                     BTreePage child = new BTreePage(BTreePage.Header.DATABASE_HEADER.getPageSize() * (rootPage - 1), 1, root.getRaf(), null);
-                    System.out.println("Building btree for table: " + tableName.getObject());
-                 //   Data.BTree<Data.IndexKey> tree = Data.readTree(child);
-                    System.out.println("Finished building btree for table: " + tableName.getObject());
                     index.setBtree(child);
                     this.put(tableName.getData(), index);
                 }

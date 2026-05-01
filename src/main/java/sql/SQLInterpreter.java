@@ -172,7 +172,6 @@ public class SQLInterpreter {
     }
 
     private List<Row> data(Statement cond) {
-        System.out.println("Searching for data");
         if(cond == null){
             this.rows = cursor.rows();
             return rows;
@@ -183,8 +182,6 @@ public class SQLInterpreter {
                 this.rows = indexInterpreter.evaluate(index);
                 return rows;
             }
-
-            System.out.println("No matching index found going to search rows");
 
             List<Row> rows = new ArrayList<>();
             //todo create a lazy iterator here
