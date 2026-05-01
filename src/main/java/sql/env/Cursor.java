@@ -121,6 +121,7 @@ public class Cursor {
                 DataString name = Data.getString(data.get(1));
                 DataString tableName = Data.getString(data.get(2));
                 if(!name.getData().contains("sqlite_")){
+                    System.out.println("Building index for table: " + tableName);
                     DataString sql = Data.getString(data.get(4));
                     SQLParser parser = new SQLParser(sql.getData());
                     Statement statement = parser.parse();

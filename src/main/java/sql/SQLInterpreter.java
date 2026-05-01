@@ -183,6 +183,8 @@ public class SQLInterpreter {
                 return rows;
             }
 
+            System.out.println("No matching index found going to search rows");
+
             List<Row> rows = new ArrayList<>();
             //todo create a lazy iterator here
             for(Row row: cursor.rows()){
