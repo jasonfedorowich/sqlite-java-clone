@@ -15,6 +15,8 @@ import java.util.List;
 
 public class IndexInterpreter extends SQLInterpreter {
 
+
+
     private final Statement cond;
     private List<Data.IndexKey> keys = new ArrayList<>();
     private List<Data.RowKey> rows = new ArrayList<>();
@@ -71,8 +73,10 @@ public class IndexInterpreter extends SQLInterpreter {
     public List<Row> evaluate(Index index) {
         Data.BTree<Data.IndexKey> tree = index.getBtree();
         searchIndex(tree);
+        System.out.println("Searching for index " + index.getIndexName());
         this.currentIndexKey = null;
         Data.BTree<Data.RowKey> rowTree = Data.readRowTree(cursor.getPage());
+        System.out.println("Searching for rows " + index.getIndexName());
         searchRows(rowTree);
         return resolveRows();
     }
