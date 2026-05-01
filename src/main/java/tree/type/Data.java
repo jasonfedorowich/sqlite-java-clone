@@ -1,15 +1,12 @@
 package tree.type;
 
-import tree.cell.Cell;
-import tree.cell.InteriorCell;
-import tree.cell.LeafCell;
+import tree.cell.*;
 import tree.page.BTreePage;
 import utils.Pair;
 import utils.VarInt;
 
 import java.io.IOException;
 import java.io.RandomAccessFile;
-import java.nio.ByteBuffer;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -240,6 +237,84 @@ public abstract class Data {
         }
     }
 
+    public static class IndexKey {
+        private List<Data> data;
+        private Object rowId;
+        public IndexKey(List<Data> data) {
+            this.data = data;
+            Number number = (Number)data.getLast().getObject();
+            rowId = number.longValue();
+
+        }
+
+        public Object getValue(){
+            return data.getFirst().getObject();
+        }
+
+        public Object getRowId(){
+            return rowId;
+        }
+
+        @Override
+        public String toString() {
+            return "IndexKey{" +
+                    "data=" + data.getFirst().getObject() +
+                    ", rowId=" + rowId +
+                    '}';
+        }
+    }
+
+    public static class RowKey{
+        private Object rowId;
+        private Cell cell;
+        public RowKey(Object rowId, Cell cell) {
+            this.cell = cell;
+            this.rowId = rowId;
+        }
+
+        public RowKey(Object rowId) {
+            this.rowId = rowId;
+        }
+
+        public Object getRowId() {
+            return rowId;
+        }
+        public Cell getCell() {
+            return cell;
+        }
+
+    }
+
+    public static class BTree<T>{
+        private List<T> keys;
+        private List<BTree<T>> children;
+        private boolean isLeaf;
+
+        public BTree(BTree<T> right, List<T> keys, List<BTree<T>> children) {
+            if(right == null){
+                isLeaf = true;
+            }else {
+                isLeaf = false;
+            }
+            this.keys = keys;
+            this.children = children;
+            this.children.add(right);
+        }
+
+        public List<T> getKeys() {
+            return keys;
+        }
+
+        public List<BTree<T>> getChildren() {
+            return children;
+        }
+
+        public boolean isLeaf() {
+            return isLeaf;
+        }
+    }
+
+
     public static List<DataElement> getAllData(BTreePage page){
         List<DataElement> list = new ArrayList<>();
         if(page.getRightMost() != null){
@@ -247,7 +322,7 @@ public abstract class Data {
         }
         for(Cell cell : page.getCells()){
             if(cell instanceof InteriorCell interiorCell){
-                list.addAll(getAllData(interiorCell.getBTreePage()));
+                list.addAll(getAllData(interiorCell.getLeftChild()));
             }else if(cell instanceof LeafCell leafCell){
                 List<Data> data = leafCell.getRecord().read();
                 list.add(new DataElement(data, leafCell.getRowId()));
@@ -255,6 +330,50 @@ public abstract class Data {
         }
         return list;
     }
+
+
+    public static BTree<IndexKey> readTree(BTreePage page){
+        BTree<IndexKey> right = null;
+
+        if(page.getRightMost() != null){
+            right = readTree(page.getRightMost());
+        }
+        List<BTree<IndexKey>> children = new ArrayList<>();
+        List<IndexKey> keys = new ArrayList<>();
+        for(Cell cell : page.getCells()){
+            if(cell instanceof IndexInteriorCell indexInteriorCell){
+                List<Data> data = indexInteriorCell.getRecord().read();
+                keys.add(new IndexKey(data));
+                children.add(readTree(indexInteriorCell.getLeftChild()));
+            }else if(cell instanceof IndexLeafCell indexLeafCell){
+                List<Data> data = indexLeafCell.getRecord().read();
+                keys.add(new IndexKey(data));
+            }
+        }
+
+        return new BTree<>(right, keys, children);
+    }
+
+    //todo combine functions
+    public static BTree<RowKey> readRowTree(BTreePage page){
+        BTree<RowKey> right = null;
+        if(page.getRightMost() != null){
+            right = readRowTree(page.getRightMost());
+        }
+        List<BTree<RowKey>> children = new ArrayList<>();
+        List<RowKey> keys = new ArrayList<>();
+        for(Cell cell : page.getCells()){
+            if(cell instanceof InteriorCell interiorCell){
+                keys.add(new RowKey(interiorCell.getRowId()));
+                children.add(readRowTree(interiorCell.getLeftChild()));
+            }else if(cell instanceof LeafCell leafCell){
+                keys.add(new RowKey(leafCell.getRowId(), leafCell));
+            }
+        }
+
+        return new BTree<>(right, keys, children);
+    }
+
 
 
 }

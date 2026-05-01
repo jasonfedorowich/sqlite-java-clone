@@ -76,4 +76,13 @@ class SQLParserTest {
         Statement statement = sqlParser.parse();
         assertInstanceOf(CreateTableStatement.class, statement);
     }
+    @Test
+    void testCreateIndex(){
+        //todo
+        String tableSql = "CREATE INDEX idx_companies_country\n" +
+                "\ton companies (country)";
+        SQLParser sqlParser = new SQLParser(tableSql);
+        Statement statement = sqlParser.parse();
+        assertInstanceOf(CreateIndexStatement.class, statement);
+    }
 }

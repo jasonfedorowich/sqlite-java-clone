@@ -1,0 +1,136 @@
+package sql;
+
+import sql.data.Index;
+import sql.data.Row;
+import sql.env.Cursor;
+import sql.expression.BinaryExpression;
+import sql.expression.IdentifierExpression;
+import sql.statement.Statement;
+import sql.tokens.Token;
+import tree.cell.LeafCell;
+import tree.type.Data;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public class IndexInterpreter extends SQLInterpreter {
+
+    private final Statement cond;
+    private List<Data.IndexKey> keys = new ArrayList<>();
+    private List<Data.RowKey> rows = new ArrayList<>();
+    private Data.IndexKey currentIndexKey = null;
+
+    public IndexInterpreter(Cursor cursor, Statement cond) {
+        super(cursor);
+        this.cond = cond;
+    }
+
+
+    public Object visitBinaryExpr(BinaryExpression binaryExpression) {
+        //todo need to expand this
+        Object left = evaluate(binaryExpression.getLeft());
+        Object right = evaluate(binaryExpression.getRight());
+        if(binaryExpression.getOperator() == Token.Type.EQUAL){
+            if(left == null || right == null){
+                return 0;
+            }
+            return compare(left, right);
+        }else{
+            if(left == null || right == null){
+                return 0;
+            }
+            return invCompare(left, right);
+        }
+    }
+
+    public Object visitIdentifierExpression(IdentifierExpression identifierExpression) {
+        return currentIndexKey.getValue();
+    }
+
+    private Object invCompare(Object left, Object right) {
+        if(left instanceof Number n && right instanceof Number k){
+            return Double.compare(k.doubleValue(), n.doubleValue());
+        }else if(left instanceof String n && right instanceof String k){
+            return k.compareToIgnoreCase(n);
+        }else{
+            throw new UnsupportedOperationException("Cannot support operators " + right.getClass() + " and " + left.getClass());
+        }
+    }
+
+    private Object compare(Object left, Object right) {
+        if(left instanceof Number n && right instanceof Number k){
+            return Double.compare(n.doubleValue(), k.doubleValue());
+        }else if(left instanceof String n && right instanceof String k){
+            return n.compareToIgnoreCase(k);
+        }else{
+            throw new UnsupportedOperationException("Cannot support operators " + right.getClass() + " and " + left.getClass());
+        }
+    }
+
+
+    public List<Row> evaluate(Index index) {
+        Data.BTree<Data.IndexKey> tree = index.getBtree();
+        searchIndex(tree);
+        this.currentIndexKey = null;
+        Data.BTree<Data.RowKey> rowTree = Data.readRowTree(cursor.getPage());
+        searchRows(rowTree);
+        return resolveRows();
+    }
+
+    private List<Row> resolveRows() {
+        List<Row> rows = new ArrayList<>();
+        for(Data.RowKey r : this.rows){
+            LeafCell leafCell = (LeafCell) r.getCell();
+            rows.add(new Row(leafCell.getRecord().read(), (Long)r.getRowId(), cursor.getSchema()));
+        }
+        return rows;
+    }
+
+
+    private void searchRows(Data.BTree<Data.RowKey> rowTree) {
+        for(Data.IndexKey key : keys){
+            searchTree(rowTree, (Long)key.getRowId());
+        }
+    }
+
+    private void searchTree(Data.BTree<Data.RowKey> rowTree, Long rowId) {
+        int i = 0;
+        int result = -1;
+        while(i < rowTree.getKeys().size()){
+            Long integer = (Long)rowTree.getKeys().get(i).getRowId();
+            result = integer.compareTo(rowId);
+            if(result >= 0){
+                break;
+            }
+            i++;
+        }
+        if(result == 0){
+            this.rows.add(rowTree.getKeys().get(i));
+        }
+        if(rowTree.isLeaf()) return;
+        searchTree(rowTree.getChildren().get(i), rowId);
+
+    }
+
+    private void searchIndex(Data.BTree<Data.IndexKey> tree){
+        int i = 0;
+        int result = -1;
+        while(i < tree.getKeys().size()){
+            this.currentIndexKey = tree.getKeys().get(i);
+            result = (Integer) this.evaluate(cond);
+            if(result >= 0) break;
+            i++;
+        }
+        while(i < tree.getKeys().size() && result == 0){
+            this.currentIndexKey = tree.getKeys().get(i);
+            result = (Integer) this.evaluate(cond);
+            if(result != 0) break;
+            this.keys.add(this.currentIndexKey);
+            if(!tree.isLeaf())
+                searchIndex(tree.getChildren().get(i));
+            i++;
+        }
+        if(tree.isLeaf()) return;
+        searchIndex(tree.getChildren().get(i));
+    }
+}

@@ -64,6 +64,29 @@ public class SQLParser {
 
     private Statement createStatement() {
         expect(Token.Type.CREATE);
+        if(match(Token.Type.TABLE)){
+            return tableStatement();
+        }else if(match(Token.Type.INDEX)){
+            return indexStatement();
+        }else throw new UnsupportedOperationException(String.format("Unexpected token: %s", tokens.get(index)));
+
+    }
+
+    private Statement indexStatement() {
+        expect(Token.Type.INDEX);
+        CreateIndexStatement createIndexStatement = new CreateIndexStatement(expression());
+        expect(Token.Type.ON);
+        createIndexStatement.addTable(expression());
+        expect(Token.Type.OPEN);
+        while(!isAtEnd() && !match(Token.Type.CLOSE)){
+            createIndexStatement.add(expression());
+            if(match(Token.Type.COMMA)) expect(Token.Type.COMMA);
+        }
+
+        return createIndexStatement;
+    }
+
+    private Statement tableStatement() {
         expect(Token.Type.TABLE);
         Expression name = expression();
         if(match(Token.Type.OPEN)){
@@ -73,7 +96,6 @@ public class SQLParser {
         }else{
             throw new RuntimeException("Invalid statement");
         }
-
     }
 
     private Statement createTableAs(Expression name) {

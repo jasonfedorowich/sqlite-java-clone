@@ -16,13 +16,17 @@ public class SQLInterpreter {
 
     private static final Object STAR = new Object();
 
-    private final Cursor cursor;
-    private Row currentRow = null;
+    protected final Cursor cursor;
+    protected Row currentRow = null;
     private List<Row> rows = null;
 
     public SQLInterpreter(Cursor cursor) {
         this.cursor = cursor;
         this.cursor.attach(this);
+    }
+
+    public SQLInterpreter(){
+        this.cursor = null;
     }
 
     public Object evaluate(Expression expression) {
@@ -116,6 +120,16 @@ public class SQLInterpreter {
         return table;
     }
 
+    public Object visitCreateIndexStatement(CreateIndexStatement createIndexStatement) {
+        Index index = new Index();
+        index.setName(evaluate(createIndexStatement.getNameExpression()));
+        index.setTableName(evaluate(createIndexStatement.getTableName()));
+        for(Expression column : createIndexStatement.getColumns()) {
+            index.setColumn(evaluate(column));
+        }
+        return index;
+    }
+
     public Object visitExpressionStatement(ExpressionStatement expressionStatement) {
         return evaluate(expressionStatement.getExpression());
     }
@@ -161,21 +175,30 @@ public class SQLInterpreter {
         if(cond == null){
             this.rows = cursor.rows();
             return rows;
-        }
-        List<Row> rows = new ArrayList<>();
-        //todo create a lazy iterator here
-        for(Row row: cursor.rows()){
-            this.currentRow = row;
-            Object result = evaluate(cond);
-            if(result instanceof Boolean && result.equals(Boolean.TRUE)){
-                rows.add(row);
-            }else if(!(result instanceof Boolean)){
-                throw new RuntimeException("Invalid result");
+        }else{
+            Index index = cursor.getMatch(cond);
+            if(index != null){
+                IndexInterpreter indexInterpreter = new IndexInterpreter(this.cursor, cond);
+                this.rows = indexInterpreter.evaluate(index);
+                return rows;
             }
+
+            List<Row> rows = new ArrayList<>();
+            //todo create a lazy iterator here
+            for(Row row: cursor.rows()){
+                this.currentRow = row;
+                Object result = evaluate(cond);
+                if(result instanceof Boolean && result.equals(Boolean.TRUE)){
+                    rows.add(row);
+                }else if(!(result instanceof Boolean)){
+                    throw new RuntimeException("Invalid result");
+                }
+            }
+            this.rows = rows;
+            this.currentRow = null;
+            return rows;
         }
-        this.rows = rows;
-        this.currentRow = null;
-        return rows;
+
     }
 
     public Object visitWhereStatement(WhereStatement whereStatement) {
@@ -194,4 +217,6 @@ public class SQLInterpreter {
     public Object visitStarExpression(StarExpression starExpression) {
         return STAR;
     }
+
+
 }

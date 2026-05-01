@@ -22,7 +22,7 @@ public class Token {
         BOOLEAN,
         INTEGER,
         STRING, VAR, OPEN, CLOSE, COUNT, COMMA, TABLE, CREATE, NULL, VARCHAR,
-        IDENTIFIER,
+        IDENTIFIER, INDEX, ON,
     }
 
     private final Type type;

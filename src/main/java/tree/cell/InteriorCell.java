@@ -31,8 +31,12 @@ public class InteriorCell extends Cell {
 
     }
 
-    public BTreePage getBTreePage() {
+    public BTreePage getLeftChild() {
         long leftMost = (leftChild - 1) * BTreePage.Header.DATABASE_HEADER.getPageSize();
         return new BTreePage(leftMost, index + 1, this.thisBTreePage.getRaf(), this.thisBTreePage);
+    }
+
+    public long getRowId() {
+        return rowId;
     }
 }

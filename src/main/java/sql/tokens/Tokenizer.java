@@ -26,6 +26,8 @@ public class Tokenizer {
         put("*", Token.Type.STAR);
         put("VARCHAR", Token.Type.VARCHAR);
         put("AS", Token.Type.AS);
+        put("INDEX", Token.Type.INDEX);
+        put("ON", Token.Type.ON);
     }};
 
     private final List<Token> tokens = new ArrayList<>();

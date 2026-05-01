@@ -237,7 +237,7 @@ public class BTreePage {
     private void initializeInteriorIndexCells() throws IOException {
         for(int i = 0; i < header.numberOfCells; i++){
             long cellOffset = Short.toUnsignedLong(raf.readShort());
-            cells.add(new IndexInteriorCell(cellOffset, this));
+            cells.add(new IndexInteriorCell(cellOffset + offset, this));
         }
     }
 

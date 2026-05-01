@@ -15,7 +15,7 @@ public class LeafCell extends Cell {
         try {
             long fp = this.thisBTreePage.getRaf().getFilePointer();
             readLeafCellMeta();
-            record = new Record(this.thisBTreePage.getRaf().getFilePointer(), this.thisBTreePage, sizeOfRecord, rowId);
+            record = new Record(this.thisBTreePage.getRaf().getFilePointer(), this.thisBTreePage, sizeOfRecord);
             this.thisBTreePage.getRaf().seek(fp);
         } catch (IOException e) {
             throw new RuntimeException(e);
