@@ -172,6 +172,7 @@ public class SQLInterpreter {
     }
 
     private List<Row> data(Statement cond) {
+        System.out.println("Searching for data");
         if(cond == null){
             this.rows = cursor.rows();
             return rows;
