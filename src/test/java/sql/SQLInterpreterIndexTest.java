@@ -62,4 +62,17 @@ class SQLInterpreterIndexTest {
         Assertions.assertFalse(results.isEmpty());
         Assertions.assertEquals(4, results.size());
     }
+
+    @Test
+    void testEvaluateStatementWithWhere2(){
+        cursor.init();
+        SQLParser sqlParser = new SQLParser("SELECT id, name FROM companies WHERE country = 'republic of the congo'");
+        Statement statement = sqlParser.parse();
+        Object rows = interpreter.evaluate(statement);
+        Assertions.assertNotNull(rows);
+        Assertions.assertInstanceOf(List.class, rows);
+        List<Result> results = (List<Result>) rows;
+        Assertions.assertFalse(results.isEmpty());
+        Assertions.assertEquals(4, results.size());
+    }
 }

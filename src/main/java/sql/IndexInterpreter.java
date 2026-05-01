@@ -119,7 +119,6 @@ public class IndexInterpreter extends SQLInterpreter {
 
         if(result == 0){
             this.rows.add(new Data.RowKey(rowId, rowTree.getCells().get(i)));
-            return;
         }
         if(rowTree.isLeaf()) return;
         searchTree(get(i, rowTree), rowId);
