@@ -13,6 +13,8 @@ public abstract class Cell {
         private final long offset;
         private final long size;
 
+        private List<Data> data = null;
+
         Record(long offset, BTreePage thisBTreePage, long size) {
             this.offset = offset;
             this.thisBTreePage = thisBTreePage;
@@ -20,12 +22,16 @@ public abstract class Cell {
         }
 
         public List<Data> read(){
-            try {
-                this.thisBTreePage.getRaf().seek(offset);
-            } catch (IOException e) {
-                throw new RuntimeException(e);
+            if(data == null){
+                try {
+                    this.thisBTreePage.getRaf().seek(offset);
+                } catch (IOException e) {
+                    throw new RuntimeException(e);
+                }
+                data = new Data.DataParser().parse(this.thisBTreePage.getRaf(), size);
             }
-            return new Data.DataParser().parse(this.thisBTreePage.getRaf(), size);
+            return data;
+
         }
 
 

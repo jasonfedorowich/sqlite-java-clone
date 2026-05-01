@@ -12,6 +12,7 @@ import tree.cell.IndexLeafCell;
 import tree.cell.LeafCell;
 import tree.page.BTreePage;
 import tree.type.Data;
+import utils.Pair;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -144,19 +145,12 @@ public class IndexInterpreter extends SQLInterpreter {
 
     private void searchIndex(BTreePage index){
         if(index == null) return;
-        int i = 0;
-        int result = -1;
-        while(i < index.getCells().size()){
-            if(index.getCells().get(i) instanceof IndexLeafCell indexLeafCell){
-                this.currentIndexKey = new Data.IndexKey(indexLeafCell.getRecord());
-            }else if(index.getCells().get(i) instanceof IndexInteriorCell indexInteriorCell){
-                this.currentIndexKey = new Data.IndexKey(indexInteriorCell.getRecord());
-            }
+        int i;
+        int result;
 
-            result = (Integer) this.evaluate(cond);
-            if(result >= 0) break;
-            i++;
-        }
+        Pair<Integer, Integer> p = findPosition(index);
+        result = p.getValue();
+        i = p.getKey();
 
         while(i < index.getCells().size() && result == 0){
             if(index.getCells().get(i) instanceof IndexLeafCell indexLeafCell){
@@ -178,6 +172,32 @@ public class IndexInterpreter extends SQLInterpreter {
         if(index.isLeaf()) return;
         searchIndex(get(i, index));
 
+    }
+
+    private Pair<Integer, Integer> findPosition(BTreePage page){
+        int low = 0;
+        int high = page.getCells().size() - 1;
+        int result = -1;
+        while(low <= high){
+            int mid = (low + high) >>> 1;
+            if(page.getCells().get(mid) instanceof IndexLeafCell indexLeafCell){
+                this.currentIndexKey = new Data.IndexKey(indexLeafCell.getRecord());
+            }else if(page.getCells().get(mid) instanceof IndexInteriorCell indexInteriorCell){
+                this.currentIndexKey = new Data.IndexKey(indexInteriorCell.getRecord());
+            }
+            result = (Integer) this.evaluate(cond);
+            if(result < 0) low = mid + 1;
+            else high = mid - 1;
+        }
+
+        if(page.getCells().get(low) instanceof IndexLeafCell indexLeafCell){
+            this.currentIndexKey = new Data.IndexKey(indexLeafCell.getRecord());
+        }else if(page.getCells().get(low) instanceof IndexInteriorCell indexInteriorCell){
+            this.currentIndexKey = new Data.IndexKey(indexInteriorCell.getRecord());
+        }
+        result = (Integer) this.evaluate(cond);
+
+        return new Pair<>(low, result);
     }
 
     BTreePage get(int i, BTreePage parent){
