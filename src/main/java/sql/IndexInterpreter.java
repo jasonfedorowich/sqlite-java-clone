@@ -75,6 +75,7 @@ public class IndexInterpreter extends SQLInterpreter {
 
     public List<Row> evaluate(Index index) {
         BTreePage tree = index.getBtree();
+        System.out.println("Starting index evaluation");
         searchIndex(tree);
         System.out.println("Searching for index " + index.getIndexName());
         this.currentIndexKey = null;
