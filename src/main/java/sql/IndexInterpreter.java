@@ -7,15 +7,15 @@ import sql.expression.BinaryExpression;
 import sql.expression.IdentifierExpression;
 import sql.statement.Statement;
 import sql.tokens.Token;
-import tree.cell.IndexInteriorCell;
-import tree.cell.IndexLeafCell;
-import tree.cell.LeafCell;
+import tree.cell.*;
 import tree.page.BTreePage;
 import tree.type.Data;
 import utils.Pair;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Function;
+import java.util.function.Supplier;
 
 public class IndexInterpreter extends SQLInterpreter {
 
@@ -80,9 +80,8 @@ public class IndexInterpreter extends SQLInterpreter {
         searchIndex(tree);
         System.out.println("Searching for index " + index.getIndexName());
         this.currentIndexKey = null;
-        Data.BTree<Data.RowKey> rowTree = Data.readRowTree(cursor.getPage());
         System.out.println("Searching for rows " + index.getIndexName());
-        searchRows(rowTree);
+        searchRows(cursor.getPage());
         return resolveRows();
     }
 
@@ -96,51 +95,37 @@ public class IndexInterpreter extends SQLInterpreter {
     }
 
 
-    private void searchRows(Data.BTree<Data.RowKey> rowTree) {
+    private void searchRows(BTreePage rowTree) {
         for(Data.IndexKey key : keys){
             searchTree(rowTree, (Long)key.getRowId());
         }
     }
 
-    private void searchTree(Data.BTree<Data.RowKey> rowTree, Long rowId) {
-        int i = 0;
-        int result = -1;
-        while(i < rowTree.getKeys().size()){
-            Long integer = (Long)rowTree.getKeys().get(i).getRowId();
-            result = integer.compareTo(rowId);
-            if(result >= 0){
-                break;
+    private void searchTree(BTreePage rowTree, Long rowId) {
+        int i;
+        int result;
+        Pair<Integer, Integer> p = findPosition(rowTree, (cell)->{
+            if(cell instanceof LeafCell leafCell){
+                Long integer = leafCell.getRowId();
+                return integer.compareTo(rowId);
+            }else if(cell instanceof InteriorCell interiorCell){
+                Long integer = interiorCell.getRowId();
+                return integer.compareTo(rowId);
+            }else{
+                return -1;
             }
-            i++;
-        }
+        });
+
+        i = p.getKey();
+        result = p.getValue();
+
         if(result == 0){
-            this.rows.add(rowTree.getKeys().get(i));
+            this.rows.add(new Data.RowKey(rowId, rowTree.getCells().get(i)));
+            return;
         }
         if(rowTree.isLeaf()) return;
-        searchTree(rowTree.getChildren().get(i), rowId);
+        searchTree(get(i, rowTree), rowId);
 
-    }
-
-    private void searchIndex(Data.BTree<Data.IndexKey> tree){
-        int i = 0;
-        int result = -1;
-        while(i < tree.getKeys().size()){
-            this.currentIndexKey = tree.getKeys().get(i);
-            result = (Integer) this.evaluate(cond);
-            if(result >= 0) break;
-            i++;
-        }
-        while(i < tree.getKeys().size() && result == 0){
-            this.currentIndexKey = tree.getKeys().get(i);
-            result = (Integer) this.evaluate(cond);
-            if(result != 0) break;
-            this.keys.add(this.currentIndexKey);
-            if(!tree.isLeaf())
-                searchIndex(tree.getChildren().get(i));
-            i++;
-        }
-        if(tree.isLeaf()) return;
-        searchIndex(tree.getChildren().get(i));
     }
 
     private void searchIndex(BTreePage index){
@@ -148,7 +133,9 @@ public class IndexInterpreter extends SQLInterpreter {
         int i;
         int result;
 
-        Pair<Integer, Integer> p = findPosition(index);
+        Pair<Integer, Integer> p = findPosition(index, (ignored)->{
+            return (Integer) this.evaluate(cond);
+        });
         result = p.getValue();
         i = p.getKey();
 
@@ -174,7 +161,7 @@ public class IndexInterpreter extends SQLInterpreter {
 
     }
 
-    private Pair<Integer, Integer> findPosition(BTreePage page){
+    private Pair<Integer, Integer> findPosition(BTreePage page, Function<Cell, Integer> function){
         int low = 0;
         int high = page.getCells().size() - 1;
         int result = -1;
@@ -185,9 +172,13 @@ public class IndexInterpreter extends SQLInterpreter {
             }else if(page.getCells().get(mid) instanceof IndexInteriorCell indexInteriorCell){
                 this.currentIndexKey = new Data.IndexKey(indexInteriorCell.getRecord());
             }
-            result = (Integer) this.evaluate(cond);
+            result = function.apply(page.getCells().get(mid));
             if(result < 0) low = mid + 1;
             else high = mid - 1;
+        }
+
+        if(low >= page.getCells().size()){
+            return new Pair<>(low, result);
         }
 
         if(page.getCells().get(low) instanceof IndexLeafCell indexLeafCell){
@@ -195,7 +186,7 @@ public class IndexInterpreter extends SQLInterpreter {
         }else if(page.getCells().get(low) instanceof IndexInteriorCell indexInteriorCell){
             this.currentIndexKey = new Data.IndexKey(indexInteriorCell.getRecord());
         }
-        result = (Integer) this.evaluate(cond);
+        result = function.apply(page.getCells().get(low));
 
         return new Pair<>(low, result);
     }
@@ -206,6 +197,8 @@ public class IndexInterpreter extends SQLInterpreter {
         }else{
            if(parent.getCells().get(i) instanceof IndexInteriorCell indexInteriorCell){
                return indexInteriorCell.getLeftChild();
+           }else if(parent.getCells().get(i) instanceof InteriorCell interiorCell){
+               return interiorCell.getLeftChild();
            }
         }
         return null;
