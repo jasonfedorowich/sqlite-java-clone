@@ -381,8 +381,8 @@ public abstract class Data {
         if(page.getRightMost() != null){
             right = readRowTree(page.getRightMost());
         }
-        List<BTree<RowKey>> children = new ArrayList<>();
-        List<RowKey> keys = new ArrayList<>();
+        List<BTree<RowKey>> children = new ArrayList<>(page.getCells().size() + 1);
+        List<RowKey> keys = new ArrayList<>(page.getCells().size() + 1);
         for(Cell cell : page.getCells()){
             if(cell instanceof InteriorCell interiorCell){
                 keys.add(new RowKey(interiorCell.getRowId()));

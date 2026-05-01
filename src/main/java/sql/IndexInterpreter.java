@@ -7,7 +7,10 @@ import sql.expression.BinaryExpression;
 import sql.expression.IdentifierExpression;
 import sql.statement.Statement;
 import sql.tokens.Token;
+import tree.cell.IndexInteriorCell;
+import tree.cell.IndexLeafCell;
 import tree.cell.LeafCell;
+import tree.page.BTreePage;
 import tree.type.Data;
 
 import java.util.ArrayList;
@@ -71,7 +74,7 @@ public class IndexInterpreter extends SQLInterpreter {
 
 
     public List<Row> evaluate(Index index) {
-        Data.BTree<Data.IndexKey> tree = index.getBtree();
+        BTreePage tree = index.getBtree();
         searchIndex(tree);
         System.out.println("Searching for index " + index.getIndexName());
         this.currentIndexKey = null;
@@ -136,5 +139,54 @@ public class IndexInterpreter extends SQLInterpreter {
         }
         if(tree.isLeaf()) return;
         searchIndex(tree.getChildren().get(i));
+    }
+
+    private void searchIndex(BTreePage index){
+        if(index == null) return;
+        int i = 0;
+        int result = -1;
+        while(i < index.getCells().size()){
+            if(index.getCells().get(i) instanceof IndexLeafCell indexLeafCell){
+                this.currentIndexKey = new Data.IndexKey(indexLeafCell.getRecord());
+            }else if(index.getCells().get(i) instanceof IndexInteriorCell indexInteriorCell){
+                this.currentIndexKey = new Data.IndexKey(indexInteriorCell.getRecord());
+            }
+
+            result = (Integer) this.evaluate(cond);
+            if(result >= 0) break;
+            i++;
+        }
+
+        while(i < index.getCells().size() && result == 0){
+            if(index.getCells().get(i) instanceof IndexLeafCell indexLeafCell){
+                this.currentIndexKey = new Data.IndexKey(indexLeafCell.getRecord());
+            }else if(index.getCells().get(i) instanceof IndexInteriorCell indexInteriorCell){
+                this.currentIndexKey = new Data.IndexKey(indexInteriorCell.getRecord());
+            }
+
+            result = (Integer) this.evaluate(cond);
+            if(result != 0) break;
+            this.keys.add(this.currentIndexKey);
+            if(!index.isLeaf()){
+                searchIndex(get(i, index));
+            }
+            i++;
+
+        }
+
+        if(index.isLeaf()) return;
+        searchIndex(get(i, index));
+
+    }
+
+    BTreePage get(int i, BTreePage parent){
+        if(i >= parent.getCells().size()){
+            return parent.getRightMost();
+        }else{
+           if(parent.getCells().get(i) instanceof IndexInteriorCell indexInteriorCell){
+               return indexInteriorCell.getLeftChild();
+           }
+        }
+        return null;
     }
 }

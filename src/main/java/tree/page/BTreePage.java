@@ -159,6 +159,10 @@ public class BTreePage {
 
     }
 
+    public boolean isLeaf() {
+        return this.rightMost == null;
+    }
+
     public BTreePage(String databaseFilePath) throws FileNotFoundException {
         this(0, 0, new RandomAccessFile(databaseFilePath, "rw"), null);
     }

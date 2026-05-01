@@ -132,9 +132,9 @@ public class Cursor {
                     System.out.println("Getting page for index");
                     BTreePage child = new BTreePage(BTreePage.Header.DATABASE_HEADER.getPageSize() * (rootPage - 1), 1, root.getRaf(), null);
                     System.out.println("Building btree for table: " + tableName.getObject());
-                    Data.BTree<Data.IndexKey> tree = Data.readTree(child);
+                 //   Data.BTree<Data.IndexKey> tree = Data.readTree(child);
                     System.out.println("Finished building btree for table: " + tableName.getObject());
-                    index.setBtree(tree);
+                    index.setBtree(child);
                     this.put(tableName.getData(), index);
                 }
             }

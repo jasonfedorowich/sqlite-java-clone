@@ -12,7 +12,7 @@ public class Index {
     private Object tableName;
     private Object indexName;
     private List<Object> columns = new ArrayList<>();
-    private Data.BTree<Data.IndexKey> btree;
+    private BTreePage btree;
 
     public void setPage(Long rootPage) {
         this.rootPage = rootPage;
@@ -46,11 +46,11 @@ public class Index {
         return columns;
     }
 
-    public Data.BTree<Data.IndexKey> getBtree() {
+    public BTreePage getBtree() {
         return btree;
     }
 
-    public void setBtree(Data.BTree<Data.IndexKey> btree) {
+    public void setBtree(BTreePage btree) {
         this.btree = btree;
     }
 }
