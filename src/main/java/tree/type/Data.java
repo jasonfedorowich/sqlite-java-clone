@@ -251,21 +251,31 @@ public abstract class Data {
     }
 
     public static class IndexKey {
-        private List<Data> data;
-        private Object rowId;
-        public IndexKey(List<Data> data) {
-            this.data = data;
-            Number number = (Number)data.getLast().getObject();
-            rowId = number.longValue();
-
+        private List<Data> data = null;
+        private Object rowId = null;
+        private Cell.Record record;
+        public IndexKey(Cell.Record record) {
+            this.record = record;
         }
 
         public Object getValue(){
+            if(data == null){
+                read();
+            }
             return data.getFirst().getObject();
         }
 
         public Object getRowId(){
+            if(data == null){
+                read();
+            }
             return rowId;
+        }
+
+        private void read(){
+            data = record.read();
+            Number number = (Number)data.getLast().getObject();
+            rowId = number.longValue();
         }
 
         @Override
@@ -355,12 +365,10 @@ public abstract class Data {
         List<IndexKey> keys = new ArrayList<>();
         for(Cell cell : page.getCells()){
             if(cell instanceof IndexInteriorCell indexInteriorCell){
-                List<Data> data = indexInteriorCell.getRecord().read();
-                keys.add(new IndexKey(data));
+                keys.add(new IndexKey(indexInteriorCell.getRecord()));
                 children.add(readTree(indexInteriorCell.getLeftChild()));
             }else if(cell instanceof IndexLeafCell indexLeafCell){
-                List<Data> data = indexLeafCell.getRecord().read();
-                keys.add(new IndexKey(data));
+                keys.add(new IndexKey(indexLeafCell.getRecord()));
             }
         }
 
