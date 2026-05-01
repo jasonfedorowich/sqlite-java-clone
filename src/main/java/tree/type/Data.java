@@ -213,6 +213,19 @@ public abstract class Data {
         assert data.type == DataType.BYTE;
         return (DataByte)data;
     }
+
+    public static Long getAsLong(Data data){
+        if(data.type == DataType.LONG){
+            return (Long)data.getObject();
+        }else if(data.type == DataType.SHORT){
+            return Long.valueOf((short)data.getObject());
+        }
+        else if(data.type == DataType.BYTE){
+            return Long.valueOf((byte)data.getObject());
+        }else{
+            return Long.valueOf((int)data.getObject());
+        }
+    }
     public static DataBlob getBlob(Data data){
         assert data.type == DataType.BLOB;
         return (DataBlob)data;

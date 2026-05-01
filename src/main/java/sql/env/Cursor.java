@@ -125,9 +125,9 @@ public class Cursor {
                     SQLParser parser = new SQLParser(sql.getData());
                     Statement statement = parser.parse();
                     Index index = (Index)sqlInterpreter.evaluate(statement);
-                    DataByte rootPage = Data.getByte(data.get(3));
+                    Long rootPage = Data.getAsLong(data.get(3));
                     index.setPage(rootPage);
-                    BTreePage child = new BTreePage(BTreePage.Header.DATABASE_HEADER.getPageSize() * (rootPage.getValue() - 1), 1, root.getRaf(), null);
+                    BTreePage child = new BTreePage(BTreePage.Header.DATABASE_HEADER.getPageSize() * (rootPage - 1), 1, root.getRaf(), null);
                     Data.BTree<Data.IndexKey> tree = Data.readTree(child);
                     index.setBtree(tree);
                     this.put(tableName.getData(), index);

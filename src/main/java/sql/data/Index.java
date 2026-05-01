@@ -8,13 +8,13 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class Index {
-    private DataByte rootPage;
+    private Long rootPage;
     private Object tableName;
     private Object indexName;
     private List<Object> columns = new ArrayList<>();
     private Data.BTree<Data.IndexKey> btree;
 
-    public void setPage(DataByte rootPage) {
+    public void setPage(Long rootPage) {
         this.rootPage = rootPage;
     }
 
@@ -30,7 +30,7 @@ public class Index {
         columns.add(column);
     }
 
-    public DataByte getRootPage() {
+    public Long getRootPage() {
         return rootPage;
     }
 
